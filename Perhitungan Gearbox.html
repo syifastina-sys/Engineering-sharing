@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perhitungan Backlash Gearbox</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 720px;
+      margin: auto;
+      padding: 24px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+    }
+    h1, h2 {
+      margin: 0 0 16px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      margin-top: 18px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .note {
+      margin-top: 20px;
+      padding: 14px;
+      background: #eef2ff;
+      border-left: 4px solid #6366f1;
+      border-radius: 8px;
+    }
+    .output {
+      margin-top: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background: #eef2ff;
+    }
+    .formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .manual-input {
+      background-color: #fef08a !important;
+    }
+    .result-highlight {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg,#fff7ed,#fff4e6);
+      border: 2px solid #f59e0b;
+      font-weight: 700;
+      color: #92400e;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+    .required {
+      color: #dc2626;
+      margin-left: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Perhitungan Backlash Gearbox</h1>
+    <p>Masukkan parameter untuk menghitung tir berdasarkan rumus sederhana.</p>
+
+    <label for="gearRatio">Rasio Gigi</label>
+    <select id="gearRatio">
+      <option value="">-- Pilih Rasio Gigi --</option>
+      <option value="1:1">1:1</option>
+      <option value="10:11">10:11</option>
+      <option value="5:6">5:6</option>
+      <option value="4:5">4:5</option>
+      <option value="3:4">3:4</option>
+      <option value="2:3">2:3</option>
+      <option value="5:8">5:8</option>
+      <option value="4:7">4:7</option>
+      <option value="1:2">1:2</option>
+      <option value="2:5">2:5</option>
+      <option value="1:3">1:3</option>
+      <option value="11:10">11:10</option>
+      <option value="6:5">6:5</option>
+      <option value="5:4">5:4</option>
+      <option value="4:3">4:3</option>
+      <option value="3:2">3:2</option>
+      <option value="8:5">8:5</option>
+      <option value="7:4">7:4</option>
+      <option value="2:1">2:1</option>
+      <option value="4:9">4:9</option>
+      <option value="5:2">5:2</option>
+      <option value="3:1">3:1</option>
+    </select>
+
+    <label for="modelType">Tipe Model Gearbox</label>
+    <select id="modelType">
+      <option value="">-- Pilih Model --</option>
+      <option value="20,30">20, 30</option>
+      <option value="40A/B">40A/B</option>
+      <option value="60A,80A">60A, 80A</option>
+      <option value="100A">100A</option>
+      <option value="125A">125A</option>
+      <option value="150A">150A</option>
+      <option value="200A">200A</option>
+    </select>
+
+    <div id="backlashField">
+      <label for="backlashInput">Backlash target (inci)
+        <span class="required">*wajib diisi</span>
+      </label>
+      <input id="backlashInput" class="manual-input" type="number" min="0" step="0.0001" value="0.0200" aria-required="true">
+    </div>
+
+    <label for="shaftDiameter">Diameter shaft (inci)
+      <span class="required">*wajib diisi</span>
+    </label>
+    <input id="shaftDiameter" class="manual-input" type="number" min="0" step="0.001" value="0.800" aria-required="true">
+
+    <label for="clearanceFactor">Faktor clearance (C)</label>
+    <input id="clearanceFactor" type="number" min="0" max="10" step="0.01" value="0.16" readonly>
+
+    <button id="calculateBtn">Hitung Tir</button>
+
+    <div class="output" id="outputSection" hidden>
+      <h2>Hasil Perhitungan</h2>
+      <div class="formula" id="formulaOutput"></div>
+      <p><strong>Backlash estimasi:</strong> <span id="backlashValue"></span> inci</p>
+      <p style="margin-top: 8px; color: #666; font-size: 0.95rem;"><strong>Backlash estimasi (mm):</strong> <span id="backlashValueMM"></span> mm</p>
+      <div id="tirRange" style="display:none; margin-top:12px;">
+        <div style="text-align:center; font-weight:700; margin-bottom:6px; color:#92400e;">Rentang TIR yang dianjurkan</div>
+        <div class="result-highlight">
+          <div id="tirMin" style="margin-bottom:6px;"></div>
+          <div id="tirMax"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Rumus:</strong>
+      <div class="formula">backlash = C × M / (D/2)</div>
+      <p>di mana:</p>
+      <ul>
+        <li><strong>C</strong> = faktor clearance</li>
+        <li><strong>M</strong> = tir (inci)</li>
+        <li><strong>D</strong> = diameter shaft (inci)</li>
+      </ul>
+      
+      <p style="margin-top: 16px; padding: 12px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px;">
+        <strong>Petunjuk Backlash Target:</strong><br>
+        Backlash target adalah nilai backlash yang didapatkan dari manufaktur, biasanya digrafir pada gear. Gunakan nilai ini ketika mode perhitungan adalah "Hitung Tir" untuk menghitung berapa tir (TIR) yang diperlukan agar mencapai backlash target tersebut.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Tabel C values berdasarkan rasio gigi dan tipe model
+    const backlashCValues = {
+      "1:1": { "20,30": 1.75, "40A/B": 2.00, "60A,80A": 2.65, "100A": 3.22, "125A": 3.22, "150A": 4.00, "200A": 4.00 },
+      "10:11": { "60A,80A": 3.16, "100A": 3.16, "125A": 3.16, "150A": 4.00, "200A": 4.00 },
+      "5:6": { "20,30": 2.10, "40A/B": 2.40, "60A,80A": 3.30, "100A": 3.30, "125A": 3.30, "150A": 4.00, "200A": 5.00 },
+      "4:5": { "60A,80A": 3.47, "100A": 3.47, "125A": 3.47, "150A": 4.00, "200A": 5.00 },
+      "3:4": { "20,30": 2.30, "40A/B": 2.65, "60A,80A": 3.20, "100A": 4.00, "125A": 4.00, "150A": 4.00, "200A": 5.15 },
+      "2:3": { "20,30": 2.50, "40A/B": 3.00, "60A,80A": 3.60, "100A": 4.35, "125A": 4.35, "150A": 4.43, "200A": 5.75 },
+      "5:8": { "60A,80A": 4.00, "100A": 4.00 },
+      "4:7": { "20,30": 2.75, "40A/B": 3.45, "60A,80A": 4.50, "100A": 4.50, "125A": 4.50, "150A": 5.20, "200A": 5.50 },
+      "1:2": { "20,30": 3.00, "40A/B": 3.35, "60A,80A": 4.65, "100A": 4.65, "125A": 4.65, "150A": 5.20, "200A": 6.00 },
+      "2:5": { "60A,80A": 5.20, "100A": 5.20, "200A": 6.75 },
+      "1:3": { "20,30": 3.20, "40A/B": 4.35, "60A,80A": 5.35, "200A": 6.75 },
+      "11:10": { "60A,80A": 2.84, "100A": 2.84, "125A": 2.84, "150A": 3.61, "200A": 3.61 },
+      "6:5": { "20,30": 1.75, "40A/B": 2.00, "60A,80A": 2.75, "100A": 2.75, "125A": 2.75, "150A": 3.33, "200A": 4.14 },
+      "5:4": { "60A,80A": 2.68, "100A": 2.68, "125A": 2.68, "150A": 3.20, "200A": 4.00 },
+      "4:3": { "20,30": 1.73, "40A/B": 1.99, "60A,80A": 2.46, "100A": 2.46, "125A": 2.46, "150A": 3.00, "200A": 3.86 },
+      "3:2": { "20,30": 1.67, "40A/B": 2.00, "60A,80A": 2.40, "100A": 2.40, "125A": 2.40, "150A": 2.55, "200A": 3.50 },
+      "8:5": { "60A,80A": 2.49, "200A": 2.88 },
+      "7:4": { "40A/B": 1.98, "60A,80A": 1.98, "100A": 1.98, "150A": 2.56, "200A": 2.99 },
+      "2:1": { "40A/B": 1.68, "60A,80A": 2.05, "100A": 2.05, "150A": 2.33, "200A": 2.50 },
+      "4:9": { "60A,80A": 1.89, "100A": 1.89 },
+      "5:2": { "40A/B": 1.31, "60A,80A": 1.66, "100A": 1.66, "150A": 1.77, "200A": 2.16 },
+      "3:1": { "40A/B": 1.11, "60A,80A": 1.45, "100A": 1.45, "200A": 1.88 }
+    };
+
+    function getCValue(ratio, model) {
+      if (backlashCValues[ratio] && backlashCValues[ratio][model]) {
+        return backlashCValues[ratio][model];
+      }
+      return null;
+    }
+
+    function updateCFromTable() {
+      const ratio = document.getElementById('gearRatio').value;
+      const model = document.getElementById('modelType').value;
+      if (ratio && model) {
+        const cValue = getCValue(ratio, model);
+        if (cValue) {
+          document.getElementById('clearanceFactor').value = cValue.toFixed(2);
+        } else {
+          document.getElementById('clearanceFactor').value = '';
+        }
+      } else {
+        document.getElementById('clearanceFactor').value = '';
+      }
+      // highlight if clearance factor is empty (requires manual selection)
+      const cf = document.getElementById('clearanceFactor');
+      if (!cf.value) cf.classList.add('manual-input'); else cf.classList.remove('manual-input');
+    }
+
+    document.getElementById('gearRatio').addEventListener('change', updateCFromTable);
+    document.getElementById('modelType').addEventListener('change', updateCFromTable);
+
+    function calculateBacklash(tir, shaftDiameter, clearanceFactor) {
+      const clearance = clearanceFactor * tir;
+      return clearance / (shaftDiameter / 2);
+    }
+
+    function calculateTir(backlash, shaftDiameter, clearanceFactor) {
+      return backlash * (shaftDiameter / 2) / clearanceFactor;
+    }
+
+    function formatNumber(value) {
+      return Number(value).toFixed(4);
+    }
+
+    function renderReport(mode, tir, backlash, shaftDiameter, ratio) {
+      // Jika ratio dipilih, tampilkan C values dari berbagai model untuk ratio tersebut
+      if (ratio && backlashCValues[ratio]) {
+        return Object.entries(backlashCValues[ratio]).map(([model, cValue]) => {
+          if (mode === 'backlash') {
+            return {
+              label: `${ratio} - ${model}`,
+              factor: cValue,
+              value: calculateBacklash(tir, shaftDiameter, cValue)
+            };
+          }
+          return {
+            label: `${ratio} - ${model}`,
+            factor: cValue,
+            value: calculateTir(backlash, shaftDiameter, cValue)
+          };
+        });
+      }
+      // Fallback: gunakan faktor default jika tidak ada ratio
+      const factors = [0.12, 0.14, 0.16, 0.18, 0.20];
+      return factors.map(factor => {
+        if (mode === 'backlash') {
+          return {
+            label: factor.toFixed(2),
+            factor,
+            value: calculateBacklash(tir, shaftDiameter, factor)
+          };
+        }
+        return {
+          label: factor.toFixed(2),
+          factor,
+          value: calculateTir(backlash, shaftDiameter, factor)
+        };
+      });
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', () => {
+      const backlash = parseFloat(document.getElementById('backlashInput').value);
+      const shaftDiameter = parseFloat(document.getElementById('shaftDiameter').value);
+      const clearanceFactor = parseFloat(document.getElementById('clearanceFactor').value);
+      const ratio = document.getElementById('gearRatio').value;
+
+      if (isNaN(backlash) || isNaN(shaftDiameter) || isNaN(clearanceFactor)) {
+        alert('Masukkan nilai yang valid untuk semua parameter. Pilih rasio gigi dan model untuk auto-fill faktor clearance.');
+        return;
+      }
+      if (clearanceFactor === 0) {
+        alert('Faktor clearance tidak boleh 0.');
+        return;
+      }
+
+      // calculate TIR
+      const tirResult = calculateTir(backlash, shaftDiameter, clearanceFactor);
+      const D = shaftDiameter;
+
+      const formulaText =
+        `<strong>Rumus detail:</strong><br>` +
+        `backlash = C × M / (D/2)<br>` +
+        `M = tir<br>` +
+        `C = faktor clearance<br>` +
+        `D = diameter shaft<br>` +
+        `backlash = ${backlash.toFixed(4)} inci<br>` +
+        `diameter shaft = ${D.toFixed(3)} inci<br>` +
+        `tir = backlash × (D/2) / C = (${backlash.toFixed(4)} × ${(D/2).toFixed(3)}) / ${clearanceFactor.toFixed(3)}`;
+
+      document.getElementById('formulaOutput').innerHTML = formulaText;
+      document.getElementById('backlashValue').textContent = formatNumber(tirResult);
+      document.getElementById('backlashValueMM').textContent = formatNumber(tirResult * 25.4);
+
+      // show TIR range: min = TIR estimasi, max = 2x
+      const tirMin = tirResult;
+      const tirMax = tirResult * 2.0;
+      document.getElementById('tirMin').innerHTML = `TIR estimasi: <span style="font-size:1.15rem; font-weight:900;">${formatNumber(tirMin)} inci</span> — ${formatNumber(tirMin*25.4)} mm`;
+      document.getElementById('tirMax').innerHTML = `Maksimal TIR: <span style="font-size:1.15rem; font-weight:900;">${formatNumber(tirMax)} inci</span> — ${formatNumber(tirMax*25.4)} mm`;
+      document.getElementById('tirRange').style.display = 'block';
+
+      // emphasize TIR result
+      document.getElementById('backlashValue').style.fontWeight = '900';
+      document.getElementById('backlashValue').style.fontSize = '1.25rem';
+      document.getElementById('backlashValue').style.color = '#b45309';
+
+      document.getElementById('outputSection').hidden = false;
+    });
+  </script>
+</body>
+</html>
